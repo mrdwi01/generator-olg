@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Konten & Voucher Multi-Role</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; padding: 25px 15px; background-color: #0f172a; color: #fff; min-height: 100vh; }
+    .container { max-width: 850px; margin: 0 auto; }
+    .panel-dark { background: #141e30; padding: 22px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.5); margin-bottom: 18px; border: 1px solid #1e293b; }
+    .row-flex { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-bottom: 16px; }
+    label { color: #38bdf8; font-weight: bold; font-size: 14px; }
+    select, input, textarea { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 9px 12px; border-radius: 6px; font-size: 14px; }
+    textarea { width: 100%; min-height: 170px; line-height: 1.6; resize: vertical; margin: 12px 0; }
+    button { padding: 9px 15px; border: none; border-radius: 6px; font-weight: bold; color: #fff; cursor: pointer; font-size: 13px; }
+    button:hover { filter: brightness(1.1); }
+    .btn-blue { background: #2563eb; }
+    .btn-teal { background: #0d9488; }
+    .btn-orange { background: #d97706; }
+    .btn-green { background: #16a34a; }
+    .btn-purple { background: #7c3aed; }
+    .btn-indigo { background: #1d4ed8; }
+    .btn-cyan { background: #0284c7; }
+    .btn-red { background: #dc2626; }
+    .section-title { color: #38bdf8; text-align: center; margin: 0 0 6px 0; font-size: 17px; }
+    .section-subtitle { color: #cbd5e1; text-align: center; font-size: 12px; margin: 0 0 12px 0; }
+    .toggle-admin-btn { width: 100%; background: #141e30; color: #38bdf8; border: 1px solid #1e293b; padding: 12px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 15px; border-radius: 6px; margin-top: 8px; font-size: 14px; font-weight: bold; }
+    .title-bar { background: #020617; color: #facc15; text-align: center; padding: 14px; border-radius: 8px; font-weight: bold; font-size: 15px; margin-bottom: 18px; }
+    .preview-box { background: #ffffff; color: #1f2937; padding: 30px 35px; border-radius: 8px; text-align: center; line-height: 1.7; }
+    .preview-box h2 { font-size: 18px; margin-bottom: 15px; color: #111827; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="login-box" class="panel-dark" style="max-width: 380px; margin: 80px auto; text-align: center;">
+    <h3 style="color: #facc15; margin-top: 0;">LOGIN GENERATOR</h3>
+    <p style="font-size: 12px; color: #cbd5e1;">LOGIN PELAN PELAN AWAS NEMBAK !!</b></p>
+                <div style="margin-bottom: 10px;"><input type="text" id="user-in" placeholder="Username" onkeydown="if(event.key==='Enter') document.getElementById('btn-login').click();" style="width: 100%;"></div>
+            <div style="margin-bottom: 15px; position: relative;">
+                <input type="password" id="pass-in" placeholder="Password" onkeydown="if(event.key==='Enter') document.getElementById('btn-login').click();" style="width: 100%; padding-right: 38px;">
+                <span onclick="const p = document.getElementById('pass-in'); p.type = p.type === 'password' ? 'text' : 'password'; this.textContent = p.type === 'password' ? '👁️' : '🙈';" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 16px; user-select: none;" title="Lihat/Sembunyikan Password">👁️</span>
+            </div>
+    <button type="button" class="btn-teal" style="width: 100%;" id="btn-login">Masuk</button>
+                <p style="margin-top: 18px; margin-bottom: 0; font-size: 12px; color: #facc15;">© 2026 dwipratama. All rights reserved.</p>
+  </div>
+
+  <div id="main-app" class="hidden">
+    <div class="panel-dark">
+      <div class="row-flex">
+        <label>JENIS PASARAN:</label>
+        <select id="branch-select"></select>
+        <label>Tanggal:</label>
+        <input type="date" id="date-select">
+        <button type="button" class="btn-blue" id="btn-today">Hari Ini</button>
+        <button type="button" class="btn-teal" id="btn-gen">Generate</button>
+      </div>
+
+      <div class="row-flex">
+        <label>Pilih Web:</label>
+        <select id="org-select"></select>
+      </div>
+
+      <div class="row-flex" style="margin-bottom: 0;">
+        <button type="button" class="btn-orange" id="btn-copy-judul">Copy Judul</button>
+        <button type="button" class="btn-green" id="btn-copy-pakai">Copy Pakai</button>
+        <button type="button" class="btn-purple" id="btn-copy-code">Copy Code</button>
+        <button type="button" class="btn-indigo" id="btn-copy-meta">Copy Meta</button>
+        <button type="button" class="btn-cyan" id="btn-copy-tags">Copy Tags</button>
+        <button type="button" class="btn-teal" id="btn-copy-kunci">Copy Kunci</button>
+        <button type="button" class="btn-red" id="btn-logout">Logout</button>
+      </div>
+    </div>
+
+    <div id="admin-wrapper" class="hidden">
+      <div class="panel-dark">
+        <h3 class="section-title">Editor Template</h3>
+        <p class="section-subtitle">Gunakan <b>{market}</b>, <b>{website}</b>, dan <b>{date}</b> sebagai variabel otomatis.</p>
+        <textarea id="template-editor"></textarea>
+        <div class="row-flex" style="margin-bottom: 0;">
+          <button type="button" class="btn-green" id="btn-save-tpl">Simpan Template</button>
+          <button type="button" class="btn-red" id="btn-reset-tpl">Reset Template</button>
+        </div>
+      </div>
+
+      <button type="button" class="toggle-admin-btn" id="btn-toggle-admin">⚙ Buka / Tutup Admin Panel</button>
+
+      <div id="admin-settings-panel" class="panel-dark">
+        <h2 style="color: #facc15; text-align: center; margin-top: 0;">Pengaturan Admin</h2>
+        <h3 class="section-title" style="margin-bottom: 12px;">Kelola Nama Cabang</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+          <input type="text" id="new-branch-input" placeholder="Masukkan nama cabang..." style="flex: 1;">
+          <button type="button" class="btn-green" id="btn-add-branch">Tambah</button>
+        </div>
+        <div id="branch-list-container" style="margin-bottom: 25px;"></div>
+
+        <h3 class="section-title" style="margin-bottom: 12px;">Kelola Nama Web</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+          <input type="text" id="new-web-input" placeholder="Masukkan nama website..." style="flex: 1;">
+          <button type="button" class="btn-green" id="btn-add-web">Tambah</button>
+        </div>
+        <div id="web-list-container"></div>
+      </div>
+    </div>
+
+    <div id="title-bar" class="title-bar"></div>
+    <div id="preview-box" class="preview-box"></div>
+    <div class="panel-dark" style="margin-top: 20px;">
+    <div style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin: 0; font-weight: bold;">Kata Kunci:</label>
+            <button type="button" class="btn-teal" onclick="copyData('kunci')" style="padding: 4px 12px; font-size: 12px;">Copy Kunci</button>
+        </div>
+        <textarea id="box-kunci" rows="2" readonly style="width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px;"></textarea>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin: 0; font-weight: bold;">Tags:</label>
+            <button type="button" class="btn-cyan" onclick="copyData('tags')" style="padding: 4px 12px; font-size: 12px;">Copy Tags</button>
+        </div>
+        <textarea id="box-tags" rows="2" readonly style="width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px;"></textarea>
+    </div>
+
+    <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin: 0; font-weight: bold;">Meta Deskripsi:</label>
+            <button type="button" class="btn-indigo" onclick="copyData('meta')" style="padding: 4px 12px; font-size: 12px;">Copy Meta</button>
+        </div>
+        <textarea id="box-meta" rows="2" readonly style="width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px;"></textarea>
+    </div>
+</div>
+  </div>
+</div>
+<script>
+  const accounts = {
+    admin: { pass: 'admin123', role: 'admin' },
+    user: { pass: 'user123', role: 'user' }
+  };
+
+const defaultTemplate = `
+{website} 🖊 Prediksi Togel {market} ({date})
+
+**{website}** 🖊 ** Prediksi Togel {market} ({date})**  ♻️Bandar togel online terpecaya di Indonesia menyediakan bocoran keluaran {market} hari ini tercepat dan akurat.
+[GAMBAR_UTAMA]
+Bocoran data keluaran Togel {market} hari ini yang kami berikan akan sangat bermanfaat dan dapat dibuktikan dengan cepat melalui situs {website}. Maka dari itu, bagi anda yang ingin bergabung dan bertaruh menggunakan prediksi angka keluar {market} yang kami bocorkan, segera daftar sekarang.
+
+**{website}**🖊 **Prediksi Togel {market} ({date})**
+Dibawah ini adalah prediksi keluaran data {market} yang sangat akurat dan terpercaya yang bisa membantu anda untuk tembuskan jackpot 2D, 3D bahkan 4D. Silahkan simak dan mulailah memasang taruhan di situs bandar togel terpercaya {website},
+
+ANGKA MAIN BBFS : {bbfs}
+
+4D : {4d}
+
+3D : {3d}
+
+2D : {2d}
+
+TOP 2D (BB) : {top2d}
+
+ANGKA KEMBAR : {kembar}
+
+CB | CM | CN : {cb}
+
+SHIO 2D : {shio}
+
+[GAMBAR_DAFTAR]
+
+Daftar di {website} sangat cepat, tinggal klik daftar diatas dan ikuti langkah-langkah yang telah diberikan selanjutnya. Tidak hanya itu, banyak promo dan bonus menarik yang bisa anda dapatkan seperti Welcome New Member.
+
+NEW-MEMBER-PROMO-{website}
+
+Selain bonus new member, tersedia free 20k bagi anda yang bermain menggunakan aplikasi {website}. Jika anda ingin menggunakan bonus ini, segera lakukan download aplikasi terbaru {website} dan nikmati berbagai game menarik.
+
+DOWNLOAD-APLIKASI-PROMO-{website}
+
+Ada juga bonus deposit harian, yang siap menambah saldo Anda setiap hari! Jangan lewatkan kesempatan untuk menggandakan peluang menang Anda hanya dengan melakukan deposit. Dengan bonus deposit harian, setiap top-up Anda akan mendapatkan ekstra kredit .
+
+BONUS-HARIAN-PROMO-{website}
+
+Bonus slot 100% Dengan bonus ini, Anda bisa merasakan sensasi bermain lebih lama dan memperbesar peluang untuk mendapatkan jackpot!
+
+DEPOSIT-SLOT-PROMO-{website}
+
+Untuk Anda yang merasa informasi kami masih kurang jelas, atau ingin mendapatkan Freebet dan berbagai hadiah menarik lainnya. Jangan ragu untuk langsung menghubungi tim live chat kami yang siap melayani Anda 24 jam penuh! Kami selalu ada untuk memberikan bantuan, menjawab pertanyaan, dan memastikan Anda mendapatkan pengalaman bermain yang terbaik. Yuk, segera hubungi layanan live chat kami dan nikmati keuntungan lebih sekarang juga!
+`;
+
+
+  let branches = JSON.parse(localStorage.getItem('savedBranches')) || [
+    "CALIFORNIA", "CAMBODIA", "CAROLINA DAY", "CHINA", "FLORIDA EVE",
+    "FLORIDA MID", "GERMANY PLUS5", "HONGKONG LOTTO", "HONGKONG POOLS",
+    "ILLINOIS EVE", "ILLINOIS MID", "JAKARTA", "JAPAN", "KENTUCKY EVE",
+    "KENTUCKY MID", "MONGOLIA POOLS", "NEWJERSEY EVE", "NEWYORK EVE",
+    "NEWYORK MID", "OREGON 03", "OREGON 06", "OREGON 09", "OREGON 12",
+    "PCSO", "SINGAPORE", "SYDNEY LOTTO", "SYDNEY POOLS", "TAIWAN",
+    "TENNESSE EVE", "TENNESSE MID", "TEXAS EVE", "TEXAS NIGHT",
+    "TOTO MACAU 00", "TOTO MACAU 13", "TOTO MACAU 16", "TOTO MACAU 19",
+    "TOTO MACAU 22", "TOTO MACAU 23", "VIRGINIA DAY", "VIRGINIA NIGHT"
+];
+
+let webs = JSON.parse(localStorage.getItem('savedWebs')) || ['PEN4D'];
+  let activeTemplate = localStorage.getItem('savedTemplate') || defaultTemplate;
+
+  let exportData = { judul: '', pakai: '', code: '', meta: '', tags: '' };
+
+  function checkAuth() {
+    const role = sessionStorage.getItem('activeRole');
+    if (role) {
+      document.getElementById('login-box').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('admin-wrapper').classList.toggle('hidden', role !== 'admin');
+    } else {
+      document.getElementById('login-box').classList.remove('hidden');
+      document.getElementById('main-app').classList.add('hidden');
+    }
+  }
+
+  function renderList(dataArray, selectId, containerId, deleteFn) {
+    const select = document.getElementById(selectId);
+    const container = document.getElementById(containerId);
+    select.innerHTML = '';
+    container.innerHTML = '';
+
+    dataArray.forEach(function(item, index) {
+      const opt = document.createElement('option');
+      opt.value = item;
+      opt.textContent = item;
+      select.appendChild(opt);
+
+      const row = document.createElement('div');
+      row.className = 'list-item';
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = item;
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-red';
+      delBtn.textContent = 'Hapus';
+      delBtn.onclick = function() { deleteFn(index); };
+
+      row.appendChild(labelSpan);
+      row.appendChild(delBtn);
+      container.appendChild(row);
+    });
+  }
+
+  function renderAllLists() {
+    renderList(branches, 'branch-select', 'branch-list-container', function(idx) {
+      if (branches.length <= 1) return alert('Minimal harus tersisa 1 pilihan!');
+      branches.splice(idx, 1);
+      localStorage.setItem('savedBranches', JSON.stringify(branches));
+      renderAllLists();
+      updateTemplate();
+    });
+
+    renderList(webs, 'org-select', 'web-list-container', function(idx) {
+      if (webs.length <= 1) return alert('Minimal harus tersisa 1 pilihan web!');
+      webs.splice(idx, 1);
+      localStorage.setItem('savedWebs', JSON.stringify(webs));
+      renderAllLists();
+      updateTemplate();
+    });
+  }
+
+  function setToday() {
+    document.getElementById('date-select').valueAsDate = new Date();
+    updateTemplate();
+  }
+
+ const daftarShio = [
+    "Tikus", "Kerbau", "Harimau", "Kelinci", "Naga", "Ular",
+    "Kuda", "Kambing", "Monyet", "Ayam", "Anjing", "Babi"
+];
+
+let hasilBBFS = "";
+let hasil4D = "";
+let hasil3D = "";
+let hasil2D = "";
+let hasilTop2D = "";
+let hasilKembar = "";
+let hasilCB = "";
+let hasilShio = "";
+let kodeUtama = "";
+let seri4Digit = "";
+let seri3Digit = "";
+
+function acakArray(arr, jumlah) {
+    const salinan = [...arr];
+    for (let i = salinan.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [salinan[i], salinan[j]] = [salinan[j], salinan[i]];
+    }
+    return salinan.slice(0, jumlah);
+}
+
+function buatDigit(pool, panjang) {
+    let res = "";
+    for (let i = 0; i < panjang; i++) {
+        res += pool[Math.floor(Math.random() * pool.length)];
+    }
+    return res;
+}
+
+function acakKode() {
+    const nums = [];
+    while (nums.length < 6) {
+        const r = Math.floor(Math.random() * 10);
+        if (!nums.includes(r)) nums.push(r);
+    }
+    
+    hasilBBFS = nums.join('*');
+    hasil4D = `${buatDigit(nums, 4)} * ${buatDigit(nums, 4)}`;
+    hasil3D = `${buatDigit(nums, 3)} * ${buatDigit(nums, 3)}`;
+    hasil2D = `${buatDigit(nums, 2)} * ${buatDigit(nums, 2)}`;
+
+    let top2dList = [];
+    for (let i = 0; i < 6; i++) {
+        top2dList.push(buatDigit(nums, 2));
+    }
+    hasilTop2D = top2dList.join('*');
+
+    hasilKembar = acakArray(nums, 2).map(n => `${n}${n}`).join(' | ');
+    hasilCB = acakArray(nums, 3).join(' | ');
+    hasilShio = acakArray(daftarShio, 2).join(' | ');
+
+    // Tetap isi variabel lama Anda agar kode lain di bawah tidak error
+    kodeUtama = hasilBBFS;
+    seri4Digit = hasil4D;
+    seri3Digit = hasil3D;
+
+    updateTemplate();
+}
+
+
+  function updateTemplate() {
+    const branch = document.getElementById('branch-select').value;
+    const org = document.getElementById('org-select').value;
+    const dateVal = document.getElementById('date-select').value;
+    if (!dateVal) return;
+
+    const dateObj = new Date(dateVal);
+   const shortDate = dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+const fullDate = dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+
+    document.getElementById('title-bar').textContent = org + ' Prediksi Togel ' + branch + '  ' + shortDate;
+
+        const processedText = activeTemplate
+        .replaceAll('{website}', org)
+        .replaceAll('{market}', branch)
+        .replaceAll('{date}', fullDate)
+        .replaceAll('{bbfs}', hasilBBFS)
+        .replaceAll('{4d}', hasil4D)
+        .replaceAll('{3d}', hasil3D)
+        .replaceAll('{2d}', hasil2D)
+        .replaceAll('{top2d}', hasilTop2D)
+        .replaceAll('{kembar}', hasilKembar)
+        .replaceAll('{cb}', hasilCB)
+        .replaceAll('{shio}', hasilShio);
+
+
+
+    const lines = processedText.split('\n').filter(function(l) { return l.trim() !== ''; });
+    const firstLine = lines.length > 0 ? lines.shift() : '';
+    const mainHeading = firstLine.replaceAll('**', '');
+    const paragraphs = lines.map(function(p) { return p.replaceAll('**', ''); });
+
+    const preview = document.getElementById('preview-box');
+    preview.innerHTML = '';
+
+    const h2 = document.createElement('h2');
+    h2.textContent = mainHeading;
+    preview.appendChild(h2);
+
+    let htmlLines = ['<h2>' + mainHeading + '</h2>'];
+
+        // Peta khusus untuk pasaran yang folder bulan atau nama file gambarnya berbeda
+       const linkBannerPasaran = {
+        'CALIFORNIA': 'gambar/CALIFORNIA-POOLS.webp',
+        'CAMBODIA': 'gambar/CAMBODIA-POOL-PREDIKSI-PEN4D.webp',
+        'CAROLINA DAY': 'gambar/CAROLINA-DAY-POOLS.webp',
+        'CHINA': 'gambar/CHINA-POOLS.webp',
+        'FLORIDA EVE': 'gambar/FLORIDA-EVE-POOLS.webp',
+        'FLORIDA MID': 'gambar/FOLRIDA-MID-POOLS.webp',
+        'GERMANY PLUS5': 'gambar/GERMANY-PLUS-POOLS.webp',
+        'HONGKONG LOTTO': 'gambar/HONGKONG-LOTTO.webp',
+        'HONGKONG POOLS': 'gambar/HONGKONG-POOLS.webp',
+        'ILLINOIS EVE': 'gambar/ILLINOIS-EVE-POOLS.webp',
+        'ILLINOIS MID': 'gambar/ILLINONIS-MID-POOLS.webp',
+        'JAKARTA': 'gambar/JAKARTA-POOLS.webp',
+        'JAPAN': 'gambar/JAPAN-POOLS.webp',
+        'KENTUCKY EVE': 'gambar/KENTUCKY-EVE-POOLS.webp',
+        'KENTUCKY MID': 'gambar/KENTUCKY-MID-POOLS.webp',
+        'MONGOLIA POOLS': 'gambar/MONGOLIA-POOLS.webp',
+        'NEWJERSEY EVE': 'gambar/NEWJERSEY-EVE-POOLS.webp',
+        'NEWYORK EVE': 'gambar/NEWYORK-EVE-POOLS.webp',
+        'NEWYORK MID': 'gambar/NEWYORK-MID-POOLS.webp',
+        'OREGON 03': 'gambar/OREGON-03-POOLS.webp',
+        'OREGON 06': 'gambar/OREGON-06-POOLS.webp',
+        'OREGON 09': 'gambar/OREGON-09-POOLS.webp',
+        'OREGON 12': 'gambar/OREGON-12-POOLS.webp',
+        'PCSO': 'gambar/PCSO-POOLS.webp',
+        'SINGAPORE': 'gambar/SINGAPORE-POOLS.webp',
+        'SYDNEY LOTTO': 'gambar/SYDNEY-LOTTO.webp',
+        'SYDNEY POOLS': 'gambar/SYDNEY-POOLS.png',
+        'TAIWAN': 'gambar/TAIWAN-POOLS.webp',
+        'TENNESSE EVE': 'gambar/TENNESSE-EVE-POOLS.webp',
+        'TENNESSE MID': 'gambar/TENNESSE-MID-POOLS.webp',
+        'TEXAS EVE': 'gambar/TEXAS-EVE-POOLS.webp',
+        'TEXAS NIGHT': 'gambar/TEXAS-NIGHT-POOLS.webp',
+'TOTO MACAU 00': 'gambar/TOTO-MACAU-00-POOLS.webp',
+'TOTO MACAU 13': 'gambar/TOTO-MACAU-13-POOLS.webp',
+'TOTO MACAU 16': 'gambar/TOTO-MACAU-16-POOLS.webp',
+'TOTO MACAU 19': 'gambar/TOTO-MACAU-19-POOLS.jpg',
+'TOTO MACAU 22': 'gambar/TOTO-MACAU-22-POOLS.webp',
+        'VIRGINIA NIGHT': 'gambar/VIRGINIA-NIG-POOLS.webp'
+    };
+
+
+    const namaPasaran = branch.trim().toUpperCase();
+    const linkBannerUtama = linkBannerPasaran[namaPasaran] || '';
+
+        const namaWeb = org.trim().toUpperCase();
+
+      const daftarGambarLokal = {
+        '[GAMBAR_UTAMA]': linkBannerUtama,
+        '[GAMBAR_DAFTAR]': 'gambar/GIF-DAFTAR-SEKARANG-PEN4D.gif',
+        [`NEW-MEMBER-PROMO-${namaWeb}`]: 'gambar/NEW-MEMBER-PROMO-PEN4D.webp',
+        [`DOWNLOAD-APLIKASI-PROMO-${namaWeb}`]: 'gambar/DOWNLOAD-APLIKASI-PROMO-PEN4D.webp',
+        [`BONUS-HARIAN-PROMO-${namaWeb}`]: 'gambar/BONUS-HARIAN-PROMO-PEN4D.webp',
+        [`DEPOSIT-SLOT-PROMO-${namaWeb}`]: 'gambar/DEPOSIT-SLOT-PROMO-PEN4D.webp'
+    };
+
+       const linkGitHub = 'https://' + 'raw.' + 'githubusercontent.com' + '/mrdwi01/aset-gambar-pen/main/';
+    const linkTujuanDaftar = 'https://' + 'dub.link' + '/pen4d-login';
+
+     // Kosongkan baris judul dobel di dalam isi artikel
+    htmlLines = [];
+
+    paragraphs.forEach(function(pText, index) {
+        const kunciGambar = pText.trim().toUpperCase();
+        
+        if (daftarGambarLokal[kunciGambar]) {
+            const pathLokal = daftarGambarLokal[kunciGambar];
+            const namaFile = pathLokal.replace('gambar/', '');
+            const urlOnline = linkGitHub + namaFile;
+
+            const img = document.createElement('img');
+            img.src = pathLokal;
+            img.style.width = '100%';
+            img.style.margin = '12px 0';
+            img.style.borderRadius = '8px';
+
+            if (kunciGambar === '[GAMBAR_DAFTAR]') {
+                const a = document.createElement('a');
+                a.href = linkTujuanDaftar;
+                a.target = '_blank';
+                a.appendChild(img);
+                preview.appendChild(a);
+             htmlLines.push(`<p style="text-align: center;"><a href="${linkTujuanDaftar}" target="_blank"><img src="${urlOnline}" width="566" height="180" style="width: 566px; max-width: 100%; height: auto; display: block; margin: 0 auto;" /></a></p>`);
+            } else {
+                preview.appendChild(img);
+                            htmlLines.push(`<p style="text-align: center; margin-top: 4px;"><img src="${urlOnline}" width="1173" style="width: 1173px; max-width: 100%; height: auto; display: block; margin: 0 auto;" /></p>`);
+            }
+                    } else {
+            const linkTujuanTeks = 'https://' + 'prediksiangkapen4d.com';
+
+            // 1. Link tanpa warna kuning (mengikuti warna hitam/biru standar tema) & tebalkan judul pembuka
+                        let teksDenganLink = pText
+                                .replace(/situs PEN4D/gi, `<a href="${linkTujuanTeks}" target="_blank" style="color: #e5c100; text-decoration: none;"><b>situs pen4d</b></a>`)
+                .replace(/bandar togel terpercaya/gi, `<a href="${linkTujuanTeks}" target="_blank" style="color: #e5c100; text-decoration: none;"><b>bandar togel terpercaya</b></a>`)
+                .replace(/^(PEN4D.*?\))/i, '<strong style="font-weight: 700;">$1</strong>');
+
+            const p = document.createElement('p');
+            p.innerHTML = teksDenganLink;
+            preview.appendChild(p);
+
+            // 2. Susunan perataan & cetak tebal hitam standar (tanpa warna kuning)
+            if (pText.trim().startsWith('PEN4D') && !pText.includes('Bandar togel online')) {
+                // Sub-judul besar rata kiri dengan warna hitam tebal
+                htmlLines.push(`<h2 style="text-align: left;"><b>${pText}</b></h2>`);
+            } else if (index === 0 || pText.includes('Bandar togel online') || pText.includes('Bocoran data keluaran') || pText.includes('Dibawah ini adalah prediksi')) {
+                // Paragraf pembuka rata kiri
+                htmlLines.push(`<p style="text-align: left; margin-bottom: 6px;">${teksDenganLink}</p>`);
+            } else if (
+                pText.includes('ANGKA MAIN') ||
+                pText.includes('4D :') ||
+                pText.includes('3D :') ||
+                pText.includes('2D :') ||
+                pText.includes('TOP 2D') ||
+                pText.includes('ANGKA KEMBAR') ||
+                pText.includes('CB | CM') ||
+                pText.includes('SHIO 2D')
+            ) {
+                // Seluruh baris angka main & shio rata tengah & cetak tebal
+                htmlLines.push(`<p style="text-align: center;"><b>${teksDenganLink}</b></p>`);
+            } else {
+                // Paragraf promo bawah rata tengah biasa
+                htmlLines.push(`<p style="text-align: center;">${teksDenganLink}</p>`);
+            }
+        }
+
+
+
+    });
+
+
+
+
+
+
+
+
+    exportData.judul = mainHeading;
+    exportData.pakai = mainHeading + '\n\n' + paragraphs.join('\n\n');
+    exportData.code = htmlLines.join('\n');
+        exportData.meta = `${branch}`;
+        exportData.tags = `Prediksi Jitu ${org}, Prediksi Jitu ${branch}, Prediksi Jitu ${branch} Hari ini, Prediksi Jitu ${branch} JP.`;
+    exportData.kunci = `pen4d-🖊-prediksi-togel-${branch}-${fullDate}`;
+
+    if (document.getElementById('box-meta')) document.getElementById('box-meta').value = exportData.meta;
+    if (document.getElementById('box-tags')) document.getElementById('box-tags').value = exportData.tags;
+    if (document.getElementById('box-kunci')) document.getElementById('box-kunci').value = exportData.kunci;
+
+    }
+  
+
+ function copyData(type) {
+    const teksToCopy = exportData[type] || '';
+    const tempInput = document.createElement('textarea');
+    tempInput.value = teksToCopy;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    tempInput.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+    document.body.removeChild(tempInput);
+    alert('Berhasil menyalin ' + type.toUpperCase() + '!');
+}
+
+
+  document.getElementById('btn-login').onclick = function() {
+    const u = document.getElementById('user-in').value.trim();
+    const p = document.getElementById('pass-in').value.trim();
+    if (accounts[u] && accounts[u].pass === p) {
+      sessionStorage.setItem('activeRole', accounts[u].role);
+      checkAuth();
+    } else {
+      alert('Username atau Password salah!');
+    }
+  };
+
+  document.getElementById('btn-logout').onclick = function() {
+    sessionStorage.removeItem('activeRole');
+    checkAuth();
+  };
+
+  document.getElementById('btn-copy-judul').onclick = function() { copyData('judul'); };
+  document.getElementById('btn-copy-pakai').onclick = function() { copyData('pakai'); };
+  document.getElementById('btn-copy-code').onclick = function() { copyData('code'); };
+  document.getElementById('btn-copy-meta').onclick = function() { copyData('meta'); };
+  document.getElementById('btn-copy-tags').onclick = function() { copyData('tags'); };
+  document.getElementById('btn-copy-kunci').onclick = function() { copyData('kunci'); };
+
+
+  document.getElementById('branch-select').onchange = updateTemplate;
+  document.getElementById('org-select').onchange = updateTemplate;
+  document.getElementById('date-select').onchange = updateTemplate;
+  document.getElementById('btn-today').onclick = setToday;
+  document.getElementById('btn-gen').onclick = acakKode;
+
+  document.getElementById('btn-toggle-admin').onclick = function() {
+    document.getElementById('admin-settings-panel').classList.toggle('hidden');
+  };
+
+  document.getElementById('btn-save-tpl').onclick = function() {
+    activeTemplate = document.getElementById('template-editor').value;
+    localStorage.setItem('savedTemplate', activeTemplate);
+    updateTemplate();
+    alert('Template berhasil disimpan!');
+  };
+
+  document.getElementById('btn-reset-tpl').onclick = function() {
+    if (confirm('Kembalikan template ke pengaturan awal?')) {
+      activeTemplate = defaultTemplate;
+      document.getElementById('template-editor').value = defaultTemplate;
+      localStorage.setItem('savedTemplate', defaultTemplate);
+      updateTemplate();
+    }
+  };
+
+  document.getElementById('btn-add-branch').onclick = function() {
+    const input = document.getElementById('new-branch-input');
+    const val = input.value.trim().toUpperCase();
+    if (val && !branches.includes(val)) {
+      branches.push(val);
+      localStorage.setItem('savedBranches', JSON.stringify(branches));
+      renderAllLists();
+      input.value = '';
+      updateTemplate();
+    } else if (branches.includes(val)) {
+      alert('Nama sudah ada di daftar!');
+    }
+  };
+
+  document.getElementById('btn-add-web').onclick = function() {
+    const input = document.getElementById('new-web-input');
+    const val = input.value.trim().toUpperCase();
+    if (val && !webs.includes(val)) {
+      webs.push(val);
+      localStorage.setItem('savedWebs', JSON.stringify(webs));
+      renderAllLists();
+      input.value = '';
+      updateTemplate();
+    } else if (webs.includes(val)) {
+      alert('Nama web sudah ada di daftar!');
+    }
+  };
+
+  document.getElementById('template-editor').value = activeTemplate;
+  renderAllLists();
+  setToday();
+  acakKode();
+  checkAuth();
+</script>
+</body>
+</html>
