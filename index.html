@@ -144,11 +144,12 @@
         }
     });
 
-    // Akun terenkripsi SHA-256 (Admin: PasswordAdmin2026 | User: PasswordUser2026)
-    const accounts = {
-        admin: { hash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', role: 'admin' },
-        user:  { hash: '04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb', role: 'user' }
-    };
+    // Akun terenkripsi SHA-256 (Admin:admin2026 | User:user2026)
+const accounts = {
+    admin: { hash: 'e0f10d97d68d6b267d3921bf31426215206cdcc2533e70a3204f96874a57e508', role: 'admin' },
+    user: { hash: '730a5bc38370f66080f18ab30a79aa62efdd4514e0f048335bbfe87b058972c5', role: 'user' }
+};
+
 
     async function hashPassword(teks) {
         const data = new TextEncoder().encode(teks);
